@@ -4,14 +4,15 @@ Gunakan satu salinan template feature/ per fitur. Mulai dari PRD dan keputusan w
 
 ## Mulai dari percakapan
 
-Buka root workspace yang berisi AGENTS.md. Baca instruksi workspace ini dan skill fase yang sesuai.
+Buka root workspace yang berisi `AGENTS.md`. Hubungkan [JK Work MCP sesuai runner](runners.md), lalu berikan PRD, fitur, atau task yang ingin dikerjakan. Agent memakai [workflow CLI](workflow.md) untuk menentukan task siap, membaca handoff yang diperlukan, dan membagi pekerjaan independen bila runner mendukungnya.
 
 | Contoh masukan | Pekerjaan yang dimulai |
 |---|---|
 | Ini PRD fitur baru. | Buat atau lanjutkan record fitur dan siapkan pre-read WSDEV. |
 | PRD ini sudah disepakati PO dan DEV. Mulai development. | Mulai task pada slice yang prasyaratnya siap. |
 | Lanjut fase 2. | Slice UI, implementasikan bagian FE yang siap, dan teruskan discovery independen. |
-| Kerjakan task [tautan atau ID]. | Cocokkan scope dan prasyarat; gunakan task tracker bila tersedia. |
+| Siapkan task JK dari plan ini di list [tautan]. | Validasi plan dan buat task yang belum ada lewat MCP. |
+| Kerjakan task [tautan atau ID]. | Cocokkan scope dan prasyarat, lalu kelola task, timer, status, dan komentar melalui MCP. |
 | Lanjut fase berikutnya. | Baca record fitur aktif dan lanjutkan dari handoff atau task yang siap. |
 
 ## Paket dan record fitur
@@ -20,8 +21,9 @@ Buka root workspace yang berisi AGENTS.md. Baca instruksi workspace ini dan skil
 repo-root/
 ├── development-kit/   panduan dan template fitur
 ├── .agents/skills/    skill per fase
-├── .codex/agents/     role yang disertakan
-└── AGENTS.md          instruksi workspace
+├── .codex/agents/     adapter role opsional untuk Codex
+├── CLAUDE.md          pemuat AGENTS.md untuk Claude Code
+└── AGENTS.md          instruksi bersama
 ~~~
 
 development-kit/feature/ berisi template. Salin template itu ke development-kit/features/<slug>/ pada workspace proyek yang sesuai. Repo kit publik ini sengaja tidak menyimpan record fitur nyata, PRD, prototype, issue link, bukti implementasi, atau catatan sesi task.
@@ -42,7 +44,7 @@ Di workspace Linux:
 feature='nama-fitur'
 mkdir -p -- development-kit/features
 mkdir -- "development-kit/features/$feature" &&
-  cp -- development-kit/feature/*.md "development-kit/features/$feature/"
+  cp -- development-kit/feature/* "development-kit/features/$feature/"
 ~~~
 
 Isi versi PRD, tautan issue, dan bukti persetujuan pada record fitur. Untuk bagian yang tidak relevan, tulis N/A beserta alasannya. Jangan menyimpan data fitur nyata pada repo kit publik.
@@ -78,16 +80,16 @@ Mulai hanya task yang prasyaratnya terpenuhi. Fase 3 dan fase 4 berjalan paralel
 ## Aturan repo dan bukti verifikasi
 
 1. Sebelum mengubah repo, identifikasi root dan path pemilik. Baca instruksi root dan aturan tambahan yang berlaku pada path tersebut; periksa branch dan perubahan lokal.
-2. Gunakan codebase-memory untuk discovery struktur bila tersedia. Periksa coverage untuk file yang dirujuk dan verifikasi klaim penting pada source, SQL, atau kontrak.
+2. Gunakan codebase-memory untuk discovery struktur bila tersedia dan periksa coverage untuk file yang dirujuk. Jika menggunakan pencarian lokal, telusuri simbol dan pemanggil yang relevan. Verifikasi klaim penting pada source, SQL, atau kontrak.
 3. Bedakan keputusan PRD, prototype sebagai intent, implementasi UI, dan behavior API/runtime yang benar-benar diverifikasi.
 4. Pada handoff fase, catat task/slice, repo dan path, sumber aturan, pemeriksaan yang berlaku, hasil, bukti, serta blocker. Untuk pemeriksaan yang belum dijalankan, tulis alasan dan statusnya.
 5. Ikuti aturan dan generator dari repo pemilik untuk perubahan API, migration, client, atau deployment. Jalankan langkah eksternal hanya bila scope dan otorisasinya jelas.
 
-## Task tracking (opsional)
+## Jalankan task dengan JK Work
 
-Jika workspace menghubungkan task tracker, cocokkan task berdasarkan ID, parent, scope, dan prasyarat sebelum mengubah status. Ikuti aturan tracker untuk status dan timer. Catat progres, bukti, dan alasan status akhir pada tracker atau handoff fitur.
+Pada workspace yang memakai JK Work MCP, sesi utama menjalankan [siklus JK Work](jk-work.md#siklus-yang-dijalankan-sesi-utama), memilih task siap dari manifest fitur, dan mencocokkan ID, parent, scope, serta prasyarat sebelum mengubah status. Periksa kriteria penerimaan dan gate dari repo pemilik sebelum menandai task selesai. Gunakan [format ringkasan JK](#ringkasan-per-iterasi-di-jk) untuk mencatat hasil, bukti, alasan status, serta penggunaan model dan token yang terverifikasi.
 
-Laporkan hanya waktu dan penggunaan model yang benar-benar diekspos runtime. Jangan menebak token atau mengisi nilai nol untuk data yang tidak tersedia. Jangan mengubah task yang sudah selesai hanya untuk menambahkan laporan.
+Untuk fitur yang sudah berjalan sebelum kit dipasang, mulai dari [rekonsiliasi record lama](workflow.md#adopsi-record-fitur-yang-sudah-berjalan) agar task, status, dan handoff yang sudah tercatat dapat digunakan kembali.
 
 ### Telemetri token per sesi JK
 
@@ -140,9 +142,9 @@ Gunakan kelas bukti berikut secara konsisten:
 
 Slicing-only dapat selesai ketika slice, acceptance criteria, state, keputusan komponen, bukti yang tersedia, dan handoff sudah dicatat. Status itu tidak menyatakan bahwa source FE atau API sudah dibuat. Implementasi FE dapat selesai untuk scope UI-nya sementara persistence/API menunggu task berikutnya. Nyatakan integrasi UI terverifikasi setelah aksi yang disepakati diuji dengan API nyata di environment tujuan.
 
-## Menjalankan fase dengan Codex
+## Menjalankan fase
 
-Gunakan skill fase dan role terkait dari tabel di atas. Contoh:
+Gunakan skill fase dari tabel di atas. Nama lead menjelaskan tanggung jawab fase dan dapat dipetakan ke role runner yang tersedia. Jika runner tidak memuat skill otomatis, baca file `.agents/skills/<nama>/SKILL.md` yang ditunjuk CLI.
 
 - Persiapan WSDEV: gunakan groapp-wsdev dan wsdev-lead. Baca satu versi PRD, petakan scope FE/BE/data, estimasi, bukti, dan pertanyaan PO.
 - Slicing UI: gunakan groapp-ui-slicing dan ui-slicing-lead. Cocokkan requirement dengan route, state, shared component, source/preview, dan kebutuhan API.

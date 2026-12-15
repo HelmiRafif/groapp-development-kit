@@ -16,4 +16,4 @@ Workspace proyek dapat mengambil revisi yang telah ditinjau dengan git pull atau
 
 Jika mengambil alur JK Work MCP, salin juga [collector token](tools/jk_usage.py) dan pertahankan pengecualian untuk checkpoint serta catatan usage lokal. Gunakan [panduan JK Work](README.md#telemetri-token-per-sesi-jk) untuk menyesuaikan alur di workspace tujuan.
 
-Jika kit dipasang di workspace lain, sesuaikan AGENTS.md dan .codex/config.toml dengan layout serta role yang tersedia di workspace tersebut. Ikuti dokumentasi repo pemilik untuk pemeriksaan source, migration, generator, dan deployment.
+Jika kit dipasang di workspace lain, gabungkan instruksi `AGENTS.md` dengan aturan workspace yang sudah ada. Sesuaikan konfigurasi dari [panduan runner](runners.md) dengan client yang dipakai. Ikuti dokumentasi repo pemilik untuk pemeriksaan source, migration, generator, dan deployment.
